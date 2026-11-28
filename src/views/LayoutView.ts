@@ -17,21 +17,26 @@ export class LayoutView {
     return button;
   }
 
+  private fillLogo(logo: HTMLElement): void {
+    const icon = createElement("img", {
+      className: "logo__icon",
+      attrs: { src: "./logo-star.svg", alt: "" },
+    });
+    const text = createElement("span", {
+      className: "logo__text",
+      text: "Ink. House",
+    });
+
+    logo.append(icon, text);
+  }
+
   private createHeader(): HTMLElement {
     const header = createElement("header", { className: "header " });
     const container = createElement("div", { className: "container header__inner" });
 
     const logoButton = this.createNavButton("about", "logo");
-    const logoIcon = createElement("img", {
-      className: "logo__icon",
-      attrs: {
-        src: "./logo-star.svg",
-        alt: "",
-      },
-    });
-    const logoText = createElement("span", { className: "logo__text", text: "Ink. House" });
 
-    logoButton.append(logoIcon, logoText);
+    this.fillLogo(logoButton);
 
     const nav = createElement("nav", { className: "nav" });
     const aboutButton = this.createNavButton("about", "nav__link", "О нас");
@@ -63,25 +68,36 @@ export class LayoutView {
     const container = createElement("div", { className: "container footer__inner" });
 
     const brand = createElement("div", { className: "footer__brand" });
-    const logoText = createElement("span", { className: "logo__text", text: "Ink. House" });
+
+    const logo = createElement("div", { className: "logo" });
+    this.fillLogo(logo);
+
     const copy = createElement("p", {
       className: "footer__copy",
       text: "Учебный командный проект Rs School",
     });
 
-    brand.append(logoText, copy);
+    brand.append(logo, copy);
 
     const links = createElement("div", { className: "footer__links" });
+
     const repoLink = createElement("a", {
-      text: "Репозиторий проекта",
       attrs: {
         href: "https://github.com/AnnaVernadskaya/team-project-art-shop",
         target: "_blank",
         rel: "noreferrer",
       },
     });
+
+    const githubIcon = createElement("span", {
+      className: "footer__github-icon",
+      attrs: { "aria-hidden": "true" },
+    });
+
+    repoLink.append(githubIcon, createElement("span", { text: "Репозиторий проекта" }));
+
     const schoolLink = createElement("a", {
-      text: "Rs School",
+      className: "footer__school-link",
       attrs: {
         href: "https://rs.school/",
         target: "_blank",
@@ -89,6 +105,12 @@ export class LayoutView {
       },
     });
 
+    const schoolLogo = createElement("img", {
+      className: "footer__school-logo",
+      attrs: { src: "./rs-school-logo.svg", alt: "RS School" },
+    });
+
+    schoolLink.append(schoolLogo);
     links.append(repoLink, schoolLink);
 
     container.append(brand, links);

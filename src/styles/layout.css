@@ -22,6 +22,10 @@
   font-weight: 700;
 }
 
+.header .logo {
+  cursor: pointer;
+}
+
 .logo__icon {
   display: block;
   width: 35px;
@@ -91,15 +95,40 @@
 
 .footer__links {
   display: flex;
-  gap: 1.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
 }
 
 .footer__links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
   color: var(--color-text-primary);
   text-decoration: none;
   font-size: 1rem;
 }
 
-.footer__links a:hover {
+.footer__github-icon {
+  flex: 0 0 1.5rem;
+  height: 1.5rem;
+  background-color: currentColor;
+  mask: url("/icons/github.svg") center / contain no-repeat;
+}
+
+.footer__school-logo {
+  display: block;
+  width: auto;
+  height: 1.625rem;
+}
+
+.footer__school-link {
+  padding-inline: 0.5rem;
+  border-radius: 0.375rem;
+}
+
+.footer__links a:hover,
+.footer__links a:focus-visible {
   color: var(--color-accent);
 }

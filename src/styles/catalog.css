@@ -229,7 +229,6 @@
     url("/images/quote-background.jpg") center / cover no-repeat,
     #142c32;
   color: white;
-  margin-block-end: clamp(1.5rem, 3vw, 3rem);
 }
 
 .shop-quote blockquote {
