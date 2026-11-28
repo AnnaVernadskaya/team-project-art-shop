@@ -210,6 +210,14 @@
   color: var(--color-text-muted);
 }
 
+.catalog__page:not(:disabled):hover,
+.catalog__filter:not(:disabled):hover,
+.catalog-card__button:not(:disabled):hover {
+  background-color: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+  color: var(--color-hover);
+}
+
 .catalog__pagination[hidden] {
   display: none;
 }
