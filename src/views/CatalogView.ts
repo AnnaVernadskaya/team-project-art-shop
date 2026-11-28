@@ -54,6 +54,19 @@ function shufflePaintings(paintings: readonly Painting[]): Painting[] {
   return shuffled;
 }
 
+type CountryFilter = "all" | Painting["country"];
+
+function getPaintingsByCountry(
+  paintings: readonly Painting[],
+  country: CountryFilter
+): readonly Painting[] {
+  if (country === "all") {
+    return paintings;
+  }
+
+  return paintings.filter((painting) => painting.country === country);
+}
+
 function createCatalogSection(paintings: readonly Painting[]): HTMLElement {
   const section = createElement("section", {
     className: "catalog container",
@@ -69,58 +82,77 @@ function createCatalogSection(paintings: readonly Painting[]): HTMLElement {
   heading.append(title);
 
   const controls = createElement("div", { className: "catalog__controls" });
-  controls.append(createFilters(), createSort());
-
   const grid = createElement("ul", { className: "catalog__grid" });
+  const emptyMessage = createElement("p", { text: "Картины не найдены" });
+  const paginationContainer = createElement("div");
+
   const shuffledPaintings = shufflePaintings(paintings);
 
-  function renderPage(page: number): void {
-    const start = (page - 1) * PAGE_SIZE;
-    const end = start + PAGE_SIZE;
-    const visiblePaintings = shuffledPaintings.slice(start, end);
+  function renderResults(results: readonly Painting[]): void {
+    function renderPage(page: number): void {
+      const start = (page - 1) * PAGE_SIZE;
+      const visiblePaintings = results.slice(start, start + PAGE_SIZE);
 
-    grid.replaceChildren();
+      grid.replaceChildren(...visiblePaintings.map(createCard));
+    }
 
-    for (const painting of visiblePaintings) {
-      grid.append(createCard(painting));
+    renderPage(1);
+    emptyMessage.hidden = results.length > 0;
+    paginationContainer.replaceChildren();
+
+    const pageCount = Math.ceil(results.length / PAGE_SIZE);
+
+    if (pageCount > 1) {
+      paginationContainer.append(createPagination(pageCount, renderPage));
     }
   }
 
-  renderPage(1);
+  controls.append(
+    createFilters((country) => {
+      renderResults(getPaintingsByCountry(shuffledPaintings, country));
+    }),
+    createSort()
+  );
 
-  section.append(heading, controls, grid);
-
-  if (paintings.length === 0) {
-    const message = createElement("p", { text: "Картины не найдены" });
-    section.append(message);
-  }
-
-  const pageCount = Math.ceil(paintings.length / PAGE_SIZE);
-
-  if (pageCount > 1) {
-    section.append(createPagination(pageCount, renderPage));
-  }
+  section.append(heading, controls, grid, emptyMessage, paginationContainer);
+  renderResults(shuffledPaintings);
 
   return section;
 }
 
-function createFilters(): HTMLElement {
+function createFilters(onCountryChange: (country: CountryFilter) => void): HTMLElement {
   const filters = createElement("div", {
     className: "catalog__filters",
     attrs: { role: "group", "aria-label": "Фильтр по стране" },
   });
 
-  const labels = ["Все", ...Object.values(COUNTRY_LABELS)];
+  const countries = Object.keys(COUNTRY_LABELS) as Painting["country"][];
+  const options: CountryFilter[] = ["all", ...countries];
+  let activeButton: HTMLButtonElement | undefined;
 
-  for (const text of labels) {
+  for (const country of options) {
+    const isAll = country === "all";
     const button = createElement("button", {
       className: "catalog__filter",
-      text,
+      text: isAll ? "Все" : COUNTRY_LABELS[country],
       attrs: {
         type: "button",
-        "aria-pressed": String(text === "Все"),
-        disabled: "",
+        "aria-pressed": String(isAll),
       },
+    });
+
+    if (isAll) {
+      activeButton = button;
+    }
+
+    button.addEventListener("click", () => {
+      if (button === activeButton) return;
+
+      activeButton?.setAttribute("aria-pressed", "false");
+      button.setAttribute("aria-pressed", "true");
+      activeButton = button;
+
+      onCountryChange(country);
     });
 
     filters.append(button);
