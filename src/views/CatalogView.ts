@@ -67,6 +67,21 @@ function getPaintingsByCountry(
   return paintings.filter((painting) => painting.country === country);
 }
 
+type PriceSort = "default" | "asc" | "desc";
+
+function sortPaintingsByPrice(
+  paintings: readonly Painting[],
+  sort: PriceSort
+): readonly Painting[] {
+  if (sort === "default") {
+    return paintings;
+  }
+
+  return [...paintings].sort((a, b) => {
+    return sort === "asc" ? a.price - b.price : b.price - a.price;
+  });
+}
+
 function createCatalogSection(paintings: readonly Painting[]): HTMLElement {
   const section = createElement("section", {
     className: "catalog container",
@@ -107,15 +122,29 @@ function createCatalogSection(paintings: readonly Painting[]): HTMLElement {
     }
   }
 
+  let selectedCountry: CountryFilter = "all";
+  let selectedSort: PriceSort = "default";
+
+  function updateResults(): void {
+    const filteredPaintings = getPaintingsByCountry(shuffledPaintings, selectedCountry);
+    const sortedPaintings = sortPaintingsByPrice(filteredPaintings, selectedSort);
+
+    renderResults(sortedPaintings);
+  }
+
   controls.append(
     createFilters((country) => {
-      renderResults(getPaintingsByCountry(shuffledPaintings, country));
+      selectedCountry = country;
+      updateResults();
     }),
-    createSort()
+    createSort((sort) => {
+      selectedSort = sort;
+      updateResults();
+    })
   );
 
   section.append(heading, controls, grid, emptyMessage, paginationContainer);
-  renderResults(shuffledPaintings);
+  updateResults();
 
   return section;
 }
@@ -161,7 +190,7 @@ function createFilters(onCountryChange: (country: CountryFilter) => void): HTMLE
   return filters;
 }
 
-function createSort(): HTMLLabelElement {
+function createSort(onSortChange: (sort: PriceSort) => void): HTMLLabelElement {
   const label = createElement("label", {
     className: "catalog__sort",
     text: "Сортировка",
@@ -169,15 +198,25 @@ function createSort(): HTMLLabelElement {
 
   const select = createElement("select", {
     className: "catalog__sort-select",
-    attrs: { disabled: "" },
   });
 
-  const options = ["По умолчанию", "Сначала дешевле", "Сначала дороже"];
+  const options: { value: PriceSort; text: string }[] = [
+    { value: "default", text: "По умолчанию" },
+    { value: "asc", text: "Сначала дешевле" },
+    { value: "desc", text: "Сначала дороже" },
+  ];
 
-  for (const text of options) {
-    const option = createElement("option", { text });
-    select.append(option);
+  for (const { value, text } of options) {
+    select.append(createElement("option", { text, attrs: { value } }));
   }
+
+  select.addEventListener("change", () => {
+    const value = select.value;
+
+    if (value === "default" || value === "asc" || value === "desc") {
+      onSortChange(value);
+    }
+  });
 
   label.append(select);
 
