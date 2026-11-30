@@ -4,11 +4,16 @@ import { createElement } from "../utils/dom";
 const PAGE_SIZE = 6;
 const priceFormat = new Intl.NumberFormat("ru-RU");
 
-export function renderCatalogPage(container: HTMLElement, paintings: readonly Painting[]): void {
+export function renderCatalogPage(
+  container: HTMLElement,
+  paintings: readonly Painting[],
+  onAddToCart: (painting: Painting) => void,
+  isInCart: (painting: Painting) => boolean
+): void {
   const page = createElement("div", { className: "shop-page" });
 
   const hero = createHeroSection();
-  const catalog = createCatalogSection(paintings);
+  const catalog = createCatalogSection(paintings, onAddToCart, isInCart);
   const quote = createQuoteSection();
 
   page.append(hero, catalog, quote);
@@ -82,7 +87,11 @@ function sortPaintingsByPrice(
   });
 }
 
-function createCatalogSection(paintings: readonly Painting[]): HTMLElement {
+function createCatalogSection(
+  paintings: readonly Painting[],
+  onAddToCart: (painting: Painting) => void,
+  isInCart: (painting: Painting) => boolean
+): HTMLElement {
   const section = createElement("section", {
     className: "catalog container",
     attrs: { "aria-labelledby": "catalog-title" },
@@ -108,7 +117,9 @@ function createCatalogSection(paintings: readonly Painting[]): HTMLElement {
       const start = (page - 1) * PAGE_SIZE;
       const visiblePaintings = results.slice(start, start + PAGE_SIZE);
 
-      grid.replaceChildren(...visiblePaintings.map(createCard));
+      grid.replaceChildren(
+        ...visiblePaintings.map((painting) => createCard(painting, onAddToCart, isInCart))
+      );
     }
 
     renderPage(1);
@@ -223,7 +234,11 @@ function createSort(onSortChange: (sort: PriceSort) => void): HTMLLabelElement {
   return label;
 }
 
-function createCard(painting: Painting): HTMLLIElement {
+function createCard(
+  painting: Painting,
+  onAddToCart: (painting: Painting) => void,
+  isInCart: (painting: Painting) => boolean
+): HTMLLIElement {
   const card = createElement("li", { className: "catalog-card" });
 
   const image = createElement("img", {
@@ -267,9 +282,28 @@ function createCard(painting: Painting): HTMLLIElement {
     attrs: {
       type: "button",
       "aria-label": `Добавить «${painting.title}» в корзину`,
-      disabled: "",
     },
   });
+
+  function updateButton(): void {
+    const added = isInCart(painting);
+
+    button.textContent = added ? "В корзине" : "В корзину";
+    button.classList.toggle("catalog-card__button--in-cart", added);
+    button.setAttribute(
+      "aria-label",
+      added
+        ? `В корзине: «${painting.title}». Добавить ещё`
+        : `В корзину: добавить «${painting.title}»`
+    );
+  }
+
+  button.addEventListener("click", () => {
+    onAddToCart(painting);
+    updateButton();
+  });
+
+  updateButton();
 
   card.append(image, author, country, title, details, price, button);
 

@@ -1,6 +1,6 @@
 import { CartModel } from "../models/CartModel";
 import { CartView } from "../views/CartView";
-
+import type { Painting } from "../types";
 export class CartController {
   private model: CartModel;
   private view: CartView;
@@ -17,6 +17,12 @@ export class CartController {
     this.view = new CartView();
     this.onCartUpdate = onCartUpdate;
     this.onGoToCatalog = onGoToCatalog;
+  }
+
+  public addItem(painting: Painting): void {
+    this.model.addItem(painting);
+    this.isOrdered = false;
+    this.onCartUpdate(this.model.getTotalCount());
   }
 
   public render(container: HTMLElement): void {

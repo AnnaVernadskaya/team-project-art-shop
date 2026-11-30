@@ -18,7 +18,7 @@ export interface CartRenderState {
 
 export class CartView {
   private formatPrice(price: number): string {
-    return `${price.toLocaleString("ru-RU")} руб`;
+    return `${price.toLocaleString("ru-RU")} ₽`;
   }
 
   private createMessageState(

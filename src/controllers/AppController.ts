@@ -44,7 +44,11 @@ export class AppController {
         this.aboutView.render(container, () => this.navigate("catalog"));
         break;
       case "catalog":
-        renderCatalog(container);
+        renderCatalog(
+          container,
+          (painting) => this.cartController.addItem(painting),
+          (painting) => this.cartModel.getItems().some((item) => item.product.id === painting.id)
+        );
         break;
       case "cart":
         this.cartController.render(container);
