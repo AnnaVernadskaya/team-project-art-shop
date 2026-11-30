@@ -64,7 +64,7 @@
   display: block;
   inline-size: 100%;
   aspect-ratio: 10 / 11;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .catalog-card__author {
@@ -121,7 +121,7 @@
 @media (width > 46rem) {
   .catalog-card__image {
     aspect-ratio: 10 / 11;
-    object-fit: cover;
+    object-fit: contain;
   }
 }
 
