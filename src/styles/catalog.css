@@ -102,6 +102,12 @@
   inline-size: 100%;
 }
 
+.catalog-card__button--in-cart {
+  background-color: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+  color: var(--color-hover);
+}
+
 .catalog__pagination {
   justify-content: center;
   margin-block-start: clamp(1.25rem, 3vw, 2.5rem);
