@@ -42,6 +42,18 @@ function createHeroSection(): HTMLElement {
   return section;
 }
 
+function shufflePaintings(paintings: readonly Painting[]): Painting[] {
+  const shuffled = [...paintings];
+
+  for (let i = shuffled.length - 1; i > 0; i -= 1) {
+    const randomIndex = Math.floor(Math.random() * (i + 1));
+
+    [shuffled[i], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[i]];
+  }
+
+  return shuffled;
+}
+
 function createCatalogSection(paintings: readonly Painting[]): HTMLElement {
   const section = createElement("section", {
     className: "catalog container",
@@ -60,12 +72,21 @@ function createCatalogSection(paintings: readonly Painting[]): HTMLElement {
   controls.append(createFilters(), createSort());
 
   const grid = createElement("ul", { className: "catalog__grid" });
-  const visiblePaintings = paintings.slice(0, PAGE_SIZE);
+  const shuffledPaintings = shufflePaintings(paintings);
 
-  for (const painting of visiblePaintings) {
-    const card = createCard(painting);
-    grid.append(card);
+  function renderPage(page: number): void {
+    const start = (page - 1) * PAGE_SIZE;
+    const end = start + PAGE_SIZE;
+    const visiblePaintings = shuffledPaintings.slice(start, end);
+
+    grid.replaceChildren();
+
+    for (const painting of visiblePaintings) {
+      grid.append(createCard(painting));
+    }
   }
+
+  renderPage(1);
 
   section.append(heading, controls, grid);
 
@@ -77,7 +98,7 @@ function createCatalogSection(paintings: readonly Painting[]): HTMLElement {
   const pageCount = Math.ceil(paintings.length / PAGE_SIZE);
 
   if (pageCount > 1) {
-    section.append(createPagination(pageCount));
+    section.append(createPagination(pageCount, renderPage));
   }
 
   return section;
@@ -148,6 +169,11 @@ function createCard(painting: Painting): HTMLLIElement {
     text: painting.artist,
   });
 
+  const country = createElement("p", {
+    className: "catalog-card__country",
+    text: COUNTRY_LABELS[painting.country],
+  });
+
   const title = createElement("h3", {
     className: "catalog-card__title",
     text: painting.title,
@@ -174,32 +200,59 @@ function createCard(painting: Painting): HTMLLIElement {
     },
   });
 
-  card.append(image, author, title, details, price, button);
+  card.append(image, author, country, title, details, price, button);
 
   return card;
 }
 
-function createPagination(pageCount: number): HTMLElement {
+function createPagination(pageCount: number, onPageChange: (page: number) => void): HTMLElement {
+  let currentPage = 1;
+
   const pagination = createElement("nav", {
     className: "catalog__pagination",
     attrs: { "aria-label": "Страницы каталога" },
   });
 
   const previousButton = createPageButton("‹", "Предыдущая страница");
+  const nextButton = createPageButton("›", "Следующая страница");
+  const pageButtons: HTMLButtonElement[] = [];
+
+  function updateButtonsState(): void {
+    previousButton.disabled = currentPage === 1;
+    nextButton.disabled = currentPage === pageCount;
+
+    pageButtons.forEach((button, index) => {
+      if (index + 1 === currentPage) {
+        button.setAttribute("aria-current", "page");
+      } else {
+        button.removeAttribute("aria-current");
+      }
+    });
+  }
+
+  function goToPage(page: number): void {
+    if (page < 1 || page > pageCount || page === currentPage) return;
+
+    currentPage = page;
+    onPageChange(page);
+    updateButtonsState();
+  }
+
+  previousButton.addEventListener("click", () => goToPage(currentPage - 1));
+  nextButton.addEventListener("click", () => goToPage(currentPage + 1));
+
   pagination.append(previousButton);
 
   for (let page = 1; page <= pageCount; page += 1) {
     const button = createPageButton(String(page), `Страница ${page}`);
 
-    if (page === 1) {
-      button.setAttribute("aria-current", "page");
-    }
-
+    button.addEventListener("click", () => goToPage(page));
+    pageButtons.push(button);
     pagination.append(button);
   }
 
-  const nextButton = createPageButton("›", "Следующая страница");
   pagination.append(nextButton);
+  updateButtonsState();
 
   return pagination;
 }
@@ -208,7 +261,7 @@ function createPageButton(text: string, label: string): HTMLButtonElement {
   return createElement("button", {
     className: "catalog__page",
     text,
-    attrs: { type: "button", "aria-label": label, disabled: "" },
+    attrs: { type: "button", "aria-label": label },
   });
 }
 
