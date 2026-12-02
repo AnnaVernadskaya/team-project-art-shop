@@ -232,7 +232,7 @@
   padding-block: clamp(2rem, 5.5vw, 4.75rem);
   background:
     linear-gradient(90deg, rgb(10 24 31 / 94%), rgb(10 24 31 / 62%) 52%, transparent),
-    url("/images/quote-background.jpg") center / cover no-repeat,
+    url("../assets/images/quote-background.jpg") center / cover no-repeat,
     #142c32;
   color: white;
 }

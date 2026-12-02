@@ -1,5 +1,4 @@
-import { Route } from "../types";
-import { createElement } from "../utils/dom";
+import type { Route } from "../types";
 import { LayoutView } from "../views/LayoutView";
 import { AboutView } from "../views/AboutView";
 import { renderCatalog } from "./CatalogController";
@@ -21,16 +20,6 @@ export class AppController {
       (count) => this.layout.updateCartBadge(count),
       () => this.navigate("catalog")
     );
-  }
-
-  private createPlaceholder(title: string, description: string): HTMLElement {
-    const section = createElement("section", { className: "container" });
-    const heading = createElement("h1", { text: title });
-    const paragraph = createElement("p", { text: description });
-
-    section.append(heading, paragraph);
-
-    return section;
   }
 
   public navigate(route: Route): void {

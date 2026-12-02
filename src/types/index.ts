@@ -1,5 +1,7 @@
 export type CountryCategory = "france" | "germany" | "england";
 
+export type CountryFilter = "all" | CountryCategory;
+
 export const COUNTRY_LABELS: Record<CountryCategory, string> = {
   france: "Франция",
   germany: "Германия",
@@ -22,20 +24,12 @@ export interface CartItem {
   quantity: number;
 }
 
-export type SortOrder = "default" | "price-asc" | "price-desc";
-
-export interface FilterState {
-  search: string;
-  category: CountryCategory | "all";
-  minPrice: number | null;
-  maxPrice: number | null;
-  sortBy: SortOrder;
-}
-
 export interface CartSummary {
   subtotal: number;
   discount: number;
   total: number;
 }
+
+export type PriceSort = "default" | "asc" | "desc";
 
 export type Route = "about" | "catalog" | "cart";
