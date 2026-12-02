@@ -14,9 +14,11 @@ const TEAM_MEMBERS: TeamMember[] = [
     name: "Анна Вернадская",
     role: "Разработчица • Каталог и данные",
     contributions: [
-      "Подготовка массива изображений",
-      "Реализация фильтрации по странам и цене, поиска и сортировки",
-      "Вёрстка страницы каталога и unit-тесты для CatalogModel",
+      "Подготовка данных и изображений каталога",
+      "Вёрстка страницы каталога",
+      "Реализация пагинации, фильтрации по странам и сортировки по цене",
+      "Реализация перемешивания товаров и взаимодействия каталога с корзиной",
+      "Настройка репозитория и деплой приложения",
     ],
     githubUrl: "https://github.com/AnnaVernadskaya",
     githubLabel: "GitHub",
@@ -26,9 +28,11 @@ const TEAM_MEMBERS: TeamMember[] = [
     name: "Леся Кубанина",
     role: "Разработчица • Архитектура и корзина",
     contributions: [
-      "Настройка структуры проекта и базового каркаса",
-      "Реализация логики корзины, localStorage и промокода SALE10",
-      "Вёрстка страниц 'О нас' и 'Корзина' и unit-тесты для CartModel",
+      "Проектирование архитектуры MVC и базовой структуры приложения",
+      "Разработка общего каркаса приложения и навигации между страницами",
+      "Вёрстка страниц «О нас» и «Корзина»",
+      "Реализация логики корзины, расчёта стоимости и применения промокода",
+      "Реализация сохранения корзины в localStorage и написание unit-тестов",
     ],
     githubUrl: "https://github.com/talestris",
     githubLabel: "GitHub",
@@ -41,7 +45,7 @@ export class AboutView {
     const section = createElement("section", { className: "about-hero" });
     const card = createElement("div", { className: "about-hero__card" });
 
-    const title = createElement("h1", { className: "about-hero__title", text: "ART SHOP" });
+    const title = createElement("h1", { className: "about-hero__title", text: "Ink. House" });
     const subtitle = createElement("p", {
       className: "about-hero__subtitle",
       text: "Учебный командный проект",

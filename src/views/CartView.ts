@@ -47,7 +47,7 @@ export class CartView {
 
     const img = createElement("img", {
       className: "cart-item__img",
-      attrs: { src: `./images/${product.image}`, alt: product.title },
+      attrs: { src: product.image, alt: product.title },
     });
 
     const info = createElement("div", { className: "cart-item__info" });

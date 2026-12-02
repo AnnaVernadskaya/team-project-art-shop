@@ -1,6 +1,10 @@
 import { Route } from "../types";
 import { createElement } from "../utils/dom";
 
+import logoStar from "../assets/icons/logo-star.svg";
+import cartIconUrl from "../assets/icons/cart.svg";
+import schoolLogoUrl from "../assets/icons/rs-school-logo.svg";
+
 export class LayoutView {
   private mainContainer: HTMLElement;
   private cartBadge!: HTMLElement;
@@ -20,7 +24,7 @@ export class LayoutView {
   private fillLogo(logo: HTMLElement): void {
     const icon = createElement("img", {
       className: "logo__icon",
-      attrs: { src: "./logo-star.svg", alt: "" },
+      attrs: { src: logoStar, alt: "" },
     });
     const text = createElement("span", {
       className: "logo__text",
@@ -31,7 +35,7 @@ export class LayoutView {
   }
 
   private createHeader(): HTMLElement {
-    const header = createElement("header", { className: "header " });
+    const header = createElement("header", { className: "header" });
     const container = createElement("div", { className: "container header__inner" });
 
     const logoButton = this.createNavButton("about", "logo");
@@ -47,7 +51,7 @@ export class LayoutView {
     const cartIcon = createElement("img", {
       className: "nav__cart-icon",
       attrs: {
-        src: "./icons/cart.svg",
+        src: cartIconUrl,
         alt: "",
       },
     });
@@ -64,7 +68,7 @@ export class LayoutView {
   }
 
   private createFooter(): HTMLElement {
-    const footer = createElement("footer", { className: "footer " });
+    const footer = createElement("footer", { className: "footer" });
     const container = createElement("div", { className: "container footer__inner" });
 
     const brand = createElement("div", { className: "footer__brand" });
@@ -74,7 +78,7 @@ export class LayoutView {
 
     const copy = createElement("p", {
       className: "footer__copy",
-      text: "Учебный командный проект Rs School",
+      text: "Учебный командный проект RS School",
     });
 
     brand.append(logo, copy);
@@ -107,7 +111,7 @@ export class LayoutView {
 
     const schoolLogo = createElement("img", {
       className: "footer__school-logo",
-      attrs: { src: "./rs-school-logo.svg", alt: "RS School" },
+      attrs: { src: schoolLogoUrl, alt: "RS School" },
     });
 
     schoolLink.append(schoolLogo);
