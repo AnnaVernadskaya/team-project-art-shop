@@ -1,4 +1,25 @@
-import { Painting } from "../types";
+import type { Painting } from "../types";
+
+import amursHunt from "../assets/images/france/amurs-hunt.jpg";
+import ladyWithADog from "../assets/images/france/lady-with-a-dog.jpg";
+import procedure from "../assets/images/france/procedure.jpg";
+import rose from "../assets/images/france/rose.jpg";
+import birdsMeal from "../assets/images/france/birds-meal.jpg";
+import landscapeWithFish from "../assets/images/france/landscape-with-fish.jpg";
+
+import overTheCity from "../assets/images/germany/over-the-city.jpg";
+import chicks from "../assets/images/germany/chicks.jpg";
+import amongTheLeaves from "../assets/images/germany/among-the-leaves.jpg";
+import brightBird from "../assets/images/germany/bright-bird.jpg";
+import woodpeckers from "../assets/images/germany/woodpeckers.jpg";
+import bigWater from "../assets/images/germany/big-water.jpg";
+
+import wildBeast from "../assets/images/england/wild-beast.jpg";
+import rockyShore from "../assets/images/england/rocky-shore.jpg";
+import riverAndMountains from "../assets/images/england/river-and-mountains.jpg";
+import whiteParrot from "../assets/images/england/white-parrot.jpg";
+import nightFish from "../assets/images/england/night-fish.jpg";
+import gingerCat from "../assets/images/england/ginger-cat.jpg";
 
 export const paintings: Painting[] = [
   {
@@ -9,7 +30,7 @@ export const paintings: Painting[] = [
     medium: "Холст, масло",
     size: "50x80",
     price: 14500,
-    image: "france/amurs-hunt.jpg",
+    image: amursHunt,
   },
   {
     id: "france-02",
@@ -19,7 +40,7 @@ export const paintings: Painting[] = [
     medium: "Акрил, бумага",
     size: "50x80",
     price: 16500,
-    image: "france/lady-with-a-dog.jpg",
+    image: ladyWithADog,
   },
   {
     id: "france-03",
@@ -29,7 +50,7 @@ export const paintings: Painting[] = [
     medium: "Цветная литография",
     size: "40x60",
     price: 20000,
-    image: "france/procedure.jpg",
+    image: procedure,
   },
   {
     id: "france-04",
@@ -39,7 +60,7 @@ export const paintings: Painting[] = [
     medium: "Бумага, акрил",
     size: "50x80",
     price: 12000,
-    image: "france/rose.jpg",
+    image: rose,
   },
   {
     id: "france-05",
@@ -49,7 +70,7 @@ export const paintings: Painting[] = [
     medium: "Цветная литография",
     size: "40x60",
     price: 22500,
-    image: "france/birds-meal.jpg",
+    image: birdsMeal,
   },
   {
     id: "france-06",
@@ -59,7 +80,7 @@ export const paintings: Painting[] = [
     medium: "Цветная литография",
     size: "40x60",
     price: 20000,
-    image: "france/landscape-with-fish.jpg",
+    image: landscapeWithFish,
   },
   {
     id: "germany-01",
@@ -69,7 +90,7 @@ export const paintings: Painting[] = [
     medium: "Цветная литография",
     size: "40x60",
     price: 16000,
-    image: "germany/over-the-city.jpg",
+    image: overTheCity,
   },
   {
     id: "germany-02",
@@ -79,7 +100,7 @@ export const paintings: Painting[] = [
     medium: "Холст, масло",
     size: "50x80",
     price: 14500,
-    image: "germany/chicks.jpg",
+    image: chicks,
   },
   {
     id: "germany-03",
@@ -89,7 +110,7 @@ export const paintings: Painting[] = [
     medium: "Цветная литография",
     size: "40x60",
     price: 20000,
-    image: "germany/among-the-leaves.jpg",
+    image: amongTheLeaves,
   },
   {
     id: "germany-04",
@@ -99,7 +120,7 @@ export const paintings: Painting[] = [
     medium: "Цветная литография",
     size: "40x60",
     price: 13000,
-    image: "germany/bright-bird.jpg",
+    image: brightBird,
   },
   {
     id: "germany-05",
@@ -109,7 +130,7 @@ export const paintings: Painting[] = [
     medium: "Бумага, акрил",
     size: "50x80",
     price: 20000,
-    image: "germany/woodpeckers.jpg",
+    image: woodpeckers,
   },
   {
     id: "germany-06",
@@ -119,7 +140,7 @@ export const paintings: Painting[] = [
     medium: "Бумага, акрил",
     size: "50x80",
     price: 23000,
-    image: "germany/big-water.jpg",
+    image: bigWater,
   },
   {
     id: "england-01",
@@ -129,7 +150,7 @@ export const paintings: Painting[] = [
     medium: "Акварель, бумага",
     size: "50x80",
     price: 19500,
-    image: "england/wild-beast.jpg",
+    image: wildBeast,
   },
   {
     id: "england-02",
@@ -139,7 +160,7 @@ export const paintings: Painting[] = [
     medium: "Цветная литография",
     size: "40x60",
     price: 17500,
-    image: "england/rocky-shore.jpg",
+    image: rockyShore,
   },
   {
     id: "england-03",
@@ -149,7 +170,7 @@ export const paintings: Painting[] = [
     medium: "Акварель, бумага",
     size: "50x80",
     price: 20500,
-    image: "england/river-and-mountains.jpg",
+    image: riverAndMountains,
   },
   {
     id: "england-04",
@@ -159,7 +180,7 @@ export const paintings: Painting[] = [
     medium: "Цветная литография",
     size: "40x60",
     price: 15500,
-    image: "england/white-parrot.jpg",
+    image: whiteParrot,
   },
   {
     id: "england-05",
@@ -169,7 +190,7 @@ export const paintings: Painting[] = [
     medium: "Бумага, акрил",
     size: "50x80",
     price: 12500,
-    image: "england/night-fish.jpg",
+    image: nightFish,
   },
   {
     id: "england-06",
@@ -179,6 +200,6 @@ export const paintings: Painting[] = [
     medium: "Цветная литография",
     size: "40x60",
     price: 21000,
-    image: "england/ginger-cat.jpg",
+    image: gingerCat,
   },
 ];

@@ -1,23 +1,31 @@
-import { COUNTRY_LABELS, type Painting } from "../types";
-import { createElement } from "../utils/dom";
+import { COUNTRY_LABELS, type Painting, type CountryFilter, type PriceSort } from "../types";
 
-const PAGE_SIZE = 6;
+import { createElement } from "../utils/dom";
+import heroPigeon from "../assets/images/hero-pigeon.png";
+
 const priceFormat = new Intl.NumberFormat("ru-RU");
 
-export function renderCatalogPage(
-  container: HTMLElement,
-  paintings: readonly Painting[],
-  onAddToCart: (painting: Painting) => void,
-  isInCart: (painting: Painting) => boolean
-): void {
+interface CatalogViewHandlers {
+  onCountryChange: (country: CountryFilter) => void;
+  onSortChange: (sort: PriceSort) => void;
+  onPageChange: (page: number) => void;
+  onAddToCart: (painting: Painting) => void;
+  isInCart: (painting: Painting) => boolean;
+}
+
+export function renderCatalogPage(container: HTMLElement, handlers: CatalogViewHandlers) {
   const page = createElement("div", { className: "shop-page" });
 
   const hero = createHeroSection();
-  const catalog = createCatalogSection(paintings, onAddToCart, isInCart);
+  const catalog = createCatalogSection(handlers);
   const quote = createQuoteSection();
 
-  page.append(hero, catalog, quote);
+  page.append(hero, catalog.section, quote);
   container.append(page);
+
+  return {
+    renderResults: catalog.renderResults,
+  };
 }
 
 function createHeroSection(): HTMLElement {
@@ -25,7 +33,7 @@ function createHeroSection(): HTMLElement {
 
   const image = createElement("img", {
     className: "shop-hero__image",
-    attrs: { src: "./images/hero-pigeon.png", alt: "" },
+    attrs: { src: heroPigeon, alt: "" },
   });
 
   const content = createElement("div");
@@ -47,123 +55,66 @@ function createHeroSection(): HTMLElement {
   return section;
 }
 
-function shufflePaintings(paintings: readonly Painting[]): Painting[] {
-  const shuffled = [...paintings];
-
-  for (let i = shuffled.length - 1; i > 0; i -= 1) {
-    const randomIndex = Math.floor(Math.random() * (i + 1));
-
-    [shuffled[i], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[i]];
-  }
-
-  return shuffled;
-}
-
-type CountryFilter = "all" | Painting["country"];
-
-function getPaintingsByCountry(
-  paintings: readonly Painting[],
-  country: CountryFilter
-): readonly Painting[] {
-  if (country === "all") {
-    return paintings;
-  }
-
-  return paintings.filter((painting) => painting.country === country);
-}
-
-type PriceSort = "default" | "asc" | "desc";
-
-function sortPaintingsByPrice(
-  paintings: readonly Painting[],
-  sort: PriceSort
-): readonly Painting[] {
-  if (sort === "default") {
-    return paintings;
-  }
-
-  return [...paintings].sort((a, b) => {
-    return sort === "asc" ? a.price - b.price : b.price - a.price;
-  });
-}
-
-function createCatalogSection(
-  paintings: readonly Painting[],
-  onAddToCart: (painting: Painting) => void,
-  isInCart: (painting: Painting) => boolean
-): HTMLElement {
+function createCatalogSection(handlers: CatalogViewHandlers) {
   const section = createElement("section", {
     className: "catalog container",
-    attrs: { "aria-labelledby": "catalog-title" },
   });
 
-  const heading = createElement("div", { className: "catalog__heading" });
+  const heading = createElement("div", {
+    className: "catalog__heading",
+  });
+
   const title = createElement("h2", {
     className: "catalog__title",
     text: "Каталог картин",
-    attrs: { id: "catalog-title" },
   });
+
   heading.append(title);
 
-  const controls = createElement("div", { className: "catalog__controls" });
-  const grid = createElement("ul", { className: "catalog__grid" });
-  const emptyMessage = createElement("p", { text: "Картины не найдены" });
+  const controls = createElement("div", {
+    className: "catalog__controls",
+  });
+
+  const grid = createElement("ul", {
+    className: "catalog__grid",
+  });
+
+  const emptyMessage = createElement("p", {
+    text: "Картины не найдены",
+  });
+
   const paginationContainer = createElement("div");
 
-  const shuffledPaintings = shufflePaintings(paintings);
+  function renderResults(
+    visiblePaintings: readonly Painting[],
+    pageCount: number,
+    currentPage: number
+  ): void {
+    grid.replaceChildren(
+      ...visiblePaintings.map((painting) =>
+        createCard(painting, handlers.onAddToCart, handlers.isInCart)
+      )
+    );
 
-  function renderResults(results: readonly Painting[]): void {
-    function renderPage(page: number): void {
-      const start = (page - 1) * PAGE_SIZE;
-      const visiblePaintings = results.slice(start, start + PAGE_SIZE);
+    emptyMessage.hidden = visiblePaintings.length > 0;
 
-      grid.replaceChildren(
-        ...visiblePaintings.map((painting) => createCard(painting, onAddToCart, isInCart))
-      );
-    }
-
-    renderPage(1);
-    emptyMessage.hidden = results.length > 0;
     paginationContainer.replaceChildren();
 
-    const pageCount = Math.ceil(results.length / PAGE_SIZE);
-
     if (pageCount > 1) {
-      paginationContainer.append(createPagination(pageCount, renderPage));
+      paginationContainer.append(createPagination(pageCount, currentPage, handlers.onPageChange));
     }
   }
 
-  let selectedCountry: CountryFilter = "all";
-  let selectedSort: PriceSort = "default";
-
-  function updateResults(): void {
-    const filteredPaintings = getPaintingsByCountry(shuffledPaintings, selectedCountry);
-    const sortedPaintings = sortPaintingsByPrice(filteredPaintings, selectedSort);
-
-    renderResults(sortedPaintings);
-  }
-
-  controls.append(
-    createFilters((country) => {
-      selectedCountry = country;
-      updateResults();
-    }),
-    createSort((sort) => {
-      selectedSort = sort;
-      updateResults();
-    })
-  );
+  controls.append(createFilters(handlers.onCountryChange), createSort(handlers.onSortChange));
 
   section.append(heading, controls, grid, emptyMessage, paginationContainer);
-  updateResults();
 
-  return section;
+  return { section, renderResults };
 }
 
 function createFilters(onCountryChange: (country: CountryFilter) => void): HTMLElement {
   const filters = createElement("div", {
     className: "catalog__filters",
-    attrs: { role: "group", "aria-label": "Фильтр по стране" },
   });
 
   const countries = Object.keys(COUNTRY_LABELS) as Painting["country"][];
@@ -244,7 +195,7 @@ function createCard(
   const image = createElement("img", {
     className: "catalog-card__image",
     attrs: {
-      src: `./images/${painting.image}`,
+      src: painting.image,
       alt: painting.title,
       loading: "lazy",
     },
@@ -278,11 +229,7 @@ function createCard(
 
   const button = createElement("button", {
     className: "catalog-card__button",
-    text: "В корзину",
-    attrs: {
-      type: "button",
-      "aria-label": `Добавить «${painting.title}» в корзину`,
-    },
+    attrs: { type: "button" },
   });
 
   function updateButton(): void {
@@ -290,12 +237,6 @@ function createCard(
 
     button.textContent = added ? "В корзине" : "В корзину";
     button.classList.toggle("catalog-card__button--in-cart", added);
-    button.setAttribute(
-      "aria-label",
-      added
-        ? `В корзине: «${painting.title}». Добавить ещё`
-        : `В корзину: добавить «${painting.title}»`
-    );
   }
 
   button.addEventListener("click", () => {
@@ -310,70 +251,59 @@ function createCard(
   return card;
 }
 
-function createPagination(pageCount: number, onPageChange: (page: number) => void): HTMLElement {
-  let currentPage = 1;
-
+function createPagination(
+  pageCount: number,
+  currentPage: number,
+  onPageChange: (page: number) => void
+): HTMLElement {
   const pagination = createElement("nav", {
     className: "catalog__pagination",
-    attrs: { "aria-label": "Страницы каталога" },
   });
 
-  const previousButton = createPageButton("‹", "Предыдущая страница");
-  const nextButton = createPageButton("›", "Следующая страница");
-  const pageButtons: HTMLButtonElement[] = [];
+  const previousButton = createPageButton("‹");
+  const nextButton = createPageButton("›");
 
-  function updateButtonsState(): void {
-    previousButton.disabled = currentPage === 1;
-    nextButton.disabled = currentPage === pageCount;
+  previousButton.disabled = currentPage === 1;
+  nextButton.disabled = currentPage === pageCount;
 
-    pageButtons.forEach((button, index) => {
-      if (index + 1 === currentPage) {
-        button.setAttribute("aria-current", "page");
-      } else {
-        button.removeAttribute("aria-current");
-      }
-    });
-  }
+  previousButton.addEventListener("click", () => onPageChange(currentPage - 1));
 
-  function goToPage(page: number): void {
-    if (page < 1 || page > pageCount || page === currentPage) return;
-
-    currentPage = page;
-    onPageChange(page);
-    updateButtonsState();
-  }
-
-  previousButton.addEventListener("click", () => goToPage(currentPage - 1));
-  nextButton.addEventListener("click", () => goToPage(currentPage + 1));
+  nextButton.addEventListener("click", () => onPageChange(currentPage + 1));
 
   pagination.append(previousButton);
 
   for (let page = 1; page <= pageCount; page += 1) {
-    const button = createPageButton(String(page), `Страница ${page}`);
+    const button = createPageButton(String(page));
 
-    button.addEventListener("click", () => goToPage(page));
-    pageButtons.push(button);
+    if (page === currentPage) {
+      button.setAttribute("aria-current", "page");
+    }
+
+    button.addEventListener("click", () => {
+      if (page !== currentPage) {
+        onPageChange(page);
+      }
+    });
+
     pagination.append(button);
   }
 
   pagination.append(nextButton);
-  updateButtonsState();
 
   return pagination;
 }
 
-function createPageButton(text: string, label: string): HTMLButtonElement {
+function createPageButton(text: string): HTMLButtonElement {
   return createElement("button", {
     className: "catalog__page",
     text,
-    attrs: { type: "button", "aria-label": label },
+    attrs: { type: "button" },
   });
 }
 
 function createQuoteSection(): HTMLElement {
   const section = createElement("section", {
     className: "shop-quote",
-    attrs: { "aria-label": "Цитата об искусстве" },
   });
 
   const figure = createElement("figure", { className: "container" });
